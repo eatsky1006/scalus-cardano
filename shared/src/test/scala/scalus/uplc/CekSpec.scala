@@ -1,10 +1,11 @@
 package scalus.uplc
 
 import org.scalatest.funsuite.AnyFunSuite
-import scalus.uplc.DefaultUni.ByteString
+import scalus.uplc.DefaultUni.{ByteString, asConstant}
 import scalus.uplc.Term.*
 
 import java.io.ByteArrayInputStream
+import scala.io.Source.fromFile
 class CekSpec extends AnyFunSuite:
   test("Scalus") {
     val h = Const(Constant(ByteString, "Hello"))
@@ -13,47 +14,38 @@ class CekSpec extends AnyFunSuite:
     assert(Cek.evalUPLC(app) == h)
   }
 
-  def runUPLC(code: String): String = {
-    import scala.sys.process.*
-    val cmd = "/Users/nau/projects/scalus/uplc evaluate"
-    cmd.#<(new ByteArrayInputStream(code.getBytes("UTF-8"))).!!
+  def run(code: String) = {
+    val parser = new UplcParser()
+    for
+      program <- parser.parseProgram(code)
+      evaled = Cek.evalUPLC(program.term)
+    do println(evaled.pretty.render(80))
   }
 
-  test("UPLC") {
-//    println(runUPLC("(program 1.0.0 [(builtin addInteger) (con bool True)])"))
-    println(
-      runUPLC(
-        "(program 1.0.0 [[[(force (builtin ifThenElse)) (con bool False)] (con bool True)] (con integer 1)])"
-      )
-    )
+  def eval(code: String): Term = {
+    val parser = new UplcParser()
+    parser.parseProgram(code).map(t => Cek.evalUPLC(t.term)).getOrElse(sys.error("Parse error"))
+  }
 
-    println(
-      runUPLC(
-        "(program 1.0.0 (con (list bool) []))"
-      )
-    )
+  test("EqualsInteger") {
+    def check(code: String, result: Boolean) =
+      assert(eval(code) == Const(asConstant(result)))
 
-    /*println(
-      runUPLC(
-        "(program 1.0.0 [[(force (builtin mkCons)) (con integer 1)] (con (list bool) [])])"
-      )
-    )*/
-    println(
-      runUPLC(
-        "(program 1.0.0 [ (force(force (builtin chooseList))) (con (list bool) []) ])"
-      )
+    check("(program 1.0.0 [[(builtin equalsInteger) (con integer 0)] (con integer 0)])", true)
+    check("(program 1.0.0 [[(builtin equalsInteger) (con integer 1)] (con integer 1)])", true)
+    check(
+      "(program 1.0.0 [[(builtin equalsInteger) (con integer -1234567890)] (con integer -1234567890)])",
+      true
     )
-    println(
-      runUPLC(
-        """(program 1.0.0 
-          |[
-          | [
-          |   [ (force(force (builtin chooseList))) (con (list bool) [True]) 
-          |   ] 
-          |   (con integer 12) 
-          | ] 
-          | (con unit ()) 
-          |])""".stripMargin
-      )
-    )
+    check("(program 1.0.0 [[(builtin equalsInteger) (con integer 1)] (con integer 2)])", false)
+    {
+      val code = "(program 1.0.0 [[(builtin equalsInteger) (con bool True)] (con integer 2)])"
+      assertThrows[Exception] { eval(code) }
+    }
+
+    {
+      val code = "(program 1.0.0 [[(builtin equalsInteger) (con integer 1)] (con bool True)])"
+      assertThrows[Exception](eval(code))
+    }
+
   }
