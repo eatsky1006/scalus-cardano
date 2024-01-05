@@ -9,9 +9,9 @@ You can find the code for this tutorial in the [TutorialSpec.scala](https://gith
 Add the following to your `build.sbt` file:
 
 ```scala
-scalaVersion := "3.3.0"
-libraryDependencies += "org.scalus" %% "scalus" % "0.3.0"
-addCompilerPlugin("org.scalus" %% "scalus-plugin" % "0.3.0")
+scalaVersion := "3.3.1"
+libraryDependencies += "org.scalus" %% "scalus" % "0.4.0-SNAPSHOT"
+addCompilerPlugin("org.scalus" %% "scalus-plugin" % "0.4.0-SNAPSHOT")
 ```
 
 ## Basic workflow
