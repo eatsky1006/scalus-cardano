@@ -41,7 +41,9 @@ class SimpleSirToUplcLoweringTest
         )
     }
 
-    test("lower Var") { SIR.Var("x", SIRType.ByteString, ae) lowersTo vr"x" }
+    test("lower Var in let") {
+        SIR.Var("x", SIRType.ByteString, ae) lowersTo vr"x"
+    }
 
     test("lower Lam/Apply") {
         import SIRType.{TypeLambda, TypeVar, Unit}
