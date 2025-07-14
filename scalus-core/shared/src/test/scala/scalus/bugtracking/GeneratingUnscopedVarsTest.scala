@@ -17,11 +17,6 @@ import org.scalatest.funsuite.AnyFunSuite
 object Min20250702 {
 
     def validate(param: Data): Unit = {
-        // val (q1, q2) = List
-        //    .empty[BigInt]
-        //    .foldLeft(BigInt(0), BigInt(0)) { case (a, value) =>
-        //        (BigInt(0), value)
-        //    }
         val (q1, q2) = List
             .empty[BigInt]
             .foldLeft(BigInt(0), BigInt(0)) { case (a, value) =>
