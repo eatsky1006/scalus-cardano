@@ -1,6 +1,7 @@
 name: CI
 on:
-  push:
+  # Disabled - use ci-jvm, ci-js, or ci-native workflows instead
+  workflow_dispatch:
 jobs:
   test:
     runs-on: ubuntu-latest
